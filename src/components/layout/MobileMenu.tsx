@@ -10,6 +10,7 @@ import { mainNavItems } from '@/config/navigation';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { stripLocalePrefix } from '@/lib/i18n/config';
 import { useDictionary } from '@/lib/i18n/LanguageContext';
+import { type SiteInfo } from '@/lib/siteInfo';
 import { cn } from '@/lib/utils';
 
 const FOCUSABLE_SELECTOR =
@@ -19,9 +20,10 @@ export interface MobileMenuProps {
   id: string;
   open: boolean;
   onClose: () => void;
+  siteInfo: SiteInfo;
 }
 
-export function MobileMenu({ id, open, onClose }: MobileMenuProps) {
+export function MobileMenu({ id, open, onClose, siteInfo }: MobileMenuProps) {
   const dict = useDictionary();
   const pathname = usePathname() || '/';
   const currentRoute = stripLocalePrefix(pathname);
@@ -108,19 +110,24 @@ export function MobileMenu({ id, open, onClose }: MobileMenuProps) {
         tabIndex={-1}
         className="relative z-10 flex h-full w-80 max-w-[85vw] flex-col bg-primary text-primary-foreground shadow-2xl focus:outline-none"
       >
-        <div className="flex h-16 items-center justify-between border-b border-primary-foreground/15 px-4">
+        <div className="flex h-16 items-center justify-between gap-2 border-b border-primary-foreground/15 px-4">
           <LocaleLink
             href="/"
             onClick={onClose}
-            className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="min-w-0 flex-1 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <Brand inverted />
+            <Brand
+              name={siteInfo.name}
+              logoUrl={siteInfo.logoUrl}
+              showNameWithLogo={siteInfo.showNameWithLogo}
+              inverted
+            />
           </LocaleLink>
           <button
             type="button"
             onClick={onClose}
             aria-label={dict.nav.closeMenu}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-primary-foreground transition-colors hover:bg-primary-foreground/10 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-primary-foreground transition-colors hover:bg-primary-foreground/10 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

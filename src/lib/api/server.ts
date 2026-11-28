@@ -3,12 +3,14 @@ import { getBanners } from './banners';
 import { getPressById, getPressList } from './blogs';
 import { getNetworkById, getNetworks } from './networks';
 import { getRecruitmentById, getRecruitments } from './recruitments';
+import { getSettings } from './settings';
 import {
   ApiError,
   type NetworkItem,
   type PaginationMeta,
   type PressItem,
   type PublicBanner,
+  type PublicSettings,
   type RecruitmentItem,
 } from './types';
 
@@ -331,5 +333,32 @@ export async function getCachedRecruitmentSitemapItems(): Promise<RecruitmentIte
     return items;
   } catch {
     return [];
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Site Settings (singleton)
+// ---------------------------------------------------------------------------
+
+const EMPTY_PUBLIC_SETTINGS: PublicSettings = {
+  companyName: null,
+  logo: null,
+  showNameWithLogo: null,
+  address: null,
+  phone: null,
+  email: null,
+  updatedAt: null,
+};
+
+export async function getCachedSettings(): Promise<CachedResult<PublicSettings>> {
+  'use cache';
+  cacheLife({ stale: 30, revalidate: 60, expire: 3600 });
+  cacheTag('settings');
+
+  try {
+    const res = await getSettings();
+    return { data: res.data ?? EMPTY_PUBLIC_SETTINGS, error: false };
+  } catch {
+    return { data: EMPTY_PUBLIC_SETTINGS, error: true };
   }
 }

@@ -12,6 +12,7 @@ import { isValidLocale } from '@/lib/i18n/config';
 import { interpolate } from '@/lib/i18n/format';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import { buildPageMetadata } from '@/lib/seo';
+import { getSiteInfo } from '@/lib/siteInfo';
 import { cn } from '@/lib/utils';
 
 export async function generateMetadata({
@@ -22,11 +23,13 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!isValidLocale(lang)) return {};
   const dict = getDictionary(lang);
+  const siteInfo = await getSiteInfo();
   return buildPageMetadata({
     lang,
     path: '/about',
     title: dict.about.metaTitle,
-    description: interpolate(dict.about.metaDescription),
+    description: interpolate(dict.about.metaDescription, { brand: siteInfo.name }),
+    brandName: siteInfo.name,
   });
 }
 
@@ -38,6 +41,8 @@ export default async function AboutPage({
   const { lang } = await params;
   if (!isValidLocale(lang)) notFound();
   const dict = getDictionary(lang);
+  const siteInfo = await getSiteInfo();
+  const brandVars = { brand: siteInfo.name };
 
   const values = [
     {
@@ -69,7 +74,7 @@ export default async function AboutPage({
   return (
     <>
       <PageHero
-        title={interpolate(dict.about.title)}
+        title={interpolate(dict.about.title, brandVars)}
         subtitle={dict.about.subtitle}
       />
 
@@ -79,10 +84,10 @@ export default async function AboutPage({
           <div className="max-w-3xl space-y-5">
             <SectionHeading as="h2" title={dict.about.whoWeAreTitle} />
             <p className="text-base leading-relaxed text-foreground sm:text-lg">
-              {interpolate(dict.about.whoWeAreParagraph1)}
+              {interpolate(dict.about.whoWeAreParagraph1, brandVars)}
             </p>
             <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-              {interpolate(dict.about.whoWeAreParagraph2)}
+              {interpolate(dict.about.whoWeAreParagraph2, brandVars)}
             </p>
           </div>
         </Container>
@@ -101,7 +106,7 @@ export default async function AboutPage({
                   {dict.about.missionTitle}
                 </h2>
                 <p className="text-base leading-relaxed text-muted-foreground">
-                  {interpolate(dict.about.missionDescription)}
+                  {interpolate(dict.about.missionDescription, brandVars)}
                 </p>
               </CardContent>
             </Card>
@@ -115,7 +120,7 @@ export default async function AboutPage({
                   {dict.about.visionTitle}
                 </h2>
                 <p className="text-base leading-relaxed text-muted-foreground">
-                  {interpolate(dict.about.visionDescription)}
+                  {interpolate(dict.about.visionDescription, brandVars)}
                 </p>
               </CardContent>
             </Card>
@@ -163,7 +168,7 @@ export default async function AboutPage({
                 {dict.about.ctaTitle}
               </h2>
               <p className="text-sm leading-relaxed text-primary-foreground/85 sm:text-base">
-                {interpolate(dict.about.ctaDescription)}
+                {interpolate(dict.about.ctaDescription, brandVars)}
               </p>
             </div>
 

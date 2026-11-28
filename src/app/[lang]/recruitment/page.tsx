@@ -18,6 +18,7 @@ import { isValidLocale } from '@/lib/i18n/config';
 import { interpolate } from '@/lib/i18n/format';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import { buildPageMetadata } from '@/lib/seo';
+import { getSiteInfo } from '@/lib/siteInfo';
 
 const RECRUITMENT_PAGE_SIZE = 10;
 
@@ -52,11 +53,13 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!isValidLocale(lang)) return {};
   const dict = getDictionary(lang);
+  const siteInfo = await getSiteInfo();
   return buildPageMetadata({
     lang,
     path: '/recruitment',
     title: dict.recruitment.metaTitle,
-    description: interpolate(dict.recruitment.metaDescription),
+    description: interpolate(dict.recruitment.metaDescription, { brand: siteInfo.name }),
+    brandName: siteInfo.name,
   });
 }
 
@@ -69,7 +72,6 @@ function RecruitmentListSkeleton() {
           className="rounded-2xl border border-border bg-card p-6 space-y-3"
         >
           <Skeleton className="h-6 w-2/3" />
-          <Skeleton className="h-4 w-32" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-4/5" />
         </div>
@@ -166,7 +168,6 @@ async function RecruitmentListContent({
         lang={lang}
         initialOpenId={matchedOpenId}
         labels={{
-          postedOn: dict.recruitment.postedOn,
           expandDetails: dict.recruitment.expandDetails,
           collapseDetails: dict.recruitment.collapseDetails,
           viewDetails: dict.recruitment.viewDetails,
@@ -200,12 +201,13 @@ export default async function RecruitmentPage({
   const { lang } = await params;
   if (!isValidLocale(lang)) notFound();
   const dict = getDictionary(lang);
+  const siteInfo = await getSiteInfo();
 
   return (
     <>
       <PageHero
         title={dict.recruitment.title}
-        subtitle={interpolate(dict.recruitment.subtitle)}
+        subtitle={interpolate(dict.recruitment.subtitle, { brand: siteInfo.name })}
       />
 
       <Section>

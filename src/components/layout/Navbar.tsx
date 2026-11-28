@@ -10,12 +10,17 @@ import { LocaleLink } from '@/components/common/LocaleLink';
 import { mainNavItems } from '@/config/navigation';
 import { stripLocalePrefix } from '@/lib/i18n/config';
 import { useDictionary } from '@/lib/i18n/LanguageContext';
+import { type SiteInfo } from '@/lib/siteInfo';
 import { cn } from '@/lib/utils';
 import { MobileMenu } from './MobileMenu';
 
 const MOBILE_MENU_ID = 'site-mobile-menu';
 
-export function Navbar() {
+export interface NavbarProps {
+  siteInfo: SiteInfo;
+}
+
+export function Navbar({ siteInfo }: NavbarProps) {
   const dict = useDictionary();
   const pathname = usePathname() || '/';
   const currentRoute = stripLocalePrefix(pathname);
@@ -57,7 +62,13 @@ export function Navbar() {
             }}
             className="min-w-0 rounded-xl py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
           >
-            <Brand inverted />
+            <Brand
+              name={siteInfo.name}
+              logoUrl={siteInfo.logoUrl}
+              showNameWithLogo={siteInfo.showNameWithLogo}
+              inverted
+              priority
+            />
           </LocaleLink>
 
           {/* Desktop Navigation */}
@@ -111,6 +122,7 @@ export function Navbar() {
         id={MOBILE_MENU_ID}
         open={mobileOpen}
         onClose={handleCloseMobile}
+        siteInfo={siteInfo}
       />
     </>
   );

@@ -2,17 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Calendar, ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
 import { type Locale } from '@/config/site';
 import { type RecruitmentItem } from '@/lib/api/types';
 import { buildLocalizedPath } from '@/lib/i18n/config';
-import { formatDate, interpolate } from '@/lib/i18n/format';
 import { cn } from '@/lib/utils';
 
 export interface RecruitmentAccordionLabels {
-  postedOn: string;
   expandDetails: string;
   collapseDetails: string;
   viewDetails: string;
@@ -67,7 +65,6 @@ export function RecruitmentAccordion({
         const headingId = `recruitment-heading-${item._id}`;
         const panelId = `recruitment-panel-${item._id}`;
         const detailHref = buildLocalizedPath(lang, `/recruitment/${item._id}`);
-        const formattedDate = formatDate(item.createdAt, lang);
 
         return (
           <div
@@ -93,15 +90,6 @@ export function RecruitmentAccordion({
                     >
                       {item.title}
                     </h2>
-
-                    {formattedDate ? (
-                      <p className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground sm:text-sm">
-                        <Calendar className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                        <time dateTime={item.createdAt}>
-                          {interpolate(labels.postedOn, { date: formattedDate })}
-                        </time>
-                      </p>
-                    ) : null}
 
                     {!isOpen ? (
                       <p className="line-clamp-3 break-words pt-1 text-sm leading-relaxed text-muted-foreground">

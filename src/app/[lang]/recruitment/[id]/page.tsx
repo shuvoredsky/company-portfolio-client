@@ -6,7 +6,6 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  Calendar,
   ChevronRight,
   RefreshCw,
 } from 'lucide-react';
@@ -25,9 +24,9 @@ import {
   isValidObjectId,
 } from '@/lib/api/server';
 import { buildLocalizedPath, isValidLocale } from '@/lib/i18n/config';
-import { formatDate, interpolate } from '@/lib/i18n/format';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import { buildExcerpt, buildPageMetadata } from '@/lib/seo';
+import { getSiteInfo } from '@/lib/siteInfo';
 
 const FALLBACK_STATIC_ID = '000000000000000000000000';
 
@@ -52,7 +51,10 @@ export async function generateMetadata({
   const { lang, id } = await params;
   if (!isValidLocale(lang) || !isValidObjectId(id)) return {};
 
-  const { data: item } = await getCachedRecruitmentById(id);
+  const [{ data: item }, siteInfo] = await Promise.all([
+    getCachedRecruitmentById(id),
+    getSiteInfo(),
+  ]);
   if (!item) return {};
 
   return buildPageMetadata({
@@ -60,6 +62,7 @@ export async function generateMetadata({
     path: `/recruitment/${item._id}`,
     title: item.title,
     description: buildExcerpt(item.description, 160),
+    brandName: siteInfo.name,
     type: 'website',
   });
 }
@@ -131,7 +134,6 @@ function RecruitmentDetailSkeleton() {
     <Section>
       <Container className="max-w-4xl space-y-6">
         <Skeleton className="h-4 w-56" />
-        <Skeleton className="h-4 w-32" />
         <Skeleton className="h-10 w-3/4" />
         <div className="max-w-3xl space-y-3 pt-2">
           <Skeleton className="h-4 w-full" />
@@ -199,8 +201,6 @@ async function RecruitmentDetailContent({
     );
   }
 
-  const formattedDate = formatDate(item.createdAt, lang);
-
   return (
     <>
       <Section>
@@ -234,15 +234,6 @@ async function RecruitmentDetailContent({
 
           <article className="space-y-6 sm:space-y-8">
             <header className="space-y-3">
-              {formattedDate ? (
-                <p className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                  <Calendar className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  <time dateTime={item.createdAt}>
-                    {interpolate(dict.recruitment.postedOn, { date: formattedDate })}
-                  </time>
-                </p>
-              ) : null}
-
               <h1 className="break-words text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
                 {item.title}
               </h1>

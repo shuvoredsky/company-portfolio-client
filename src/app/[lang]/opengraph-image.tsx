@@ -3,6 +3,7 @@ import { siteConfig } from '@/config/site';
 import { isValidLocale } from '@/lib/i18n/config';
 import { interpolate } from '@/lib/i18n/format';
 import { getDictionary } from '@/lib/i18n/getDictionary';
+import { getSiteInfo } from '@/lib/siteInfo';
 
 export const size = {
   width: 1200,
@@ -19,7 +20,8 @@ export default async function OpenGraphImage({
   const { lang } = await params;
   const resolvedLang = isValidLocale(lang) ? lang : siteConfig.defaultLocale;
   const dict = getDictionary(resolvedLang);
-  const subtitle = interpolate(dict.metadata.defaultDescription);
+  const siteInfo = await getSiteInfo();
+  const subtitle = interpolate(dict.metadata.defaultDescription, { brand: siteInfo.name });
 
   return new ImageResponse(
     (
@@ -57,7 +59,7 @@ export default async function OpenGraphImage({
               fontWeight: 700,
             }}
           >
-            {siteConfig.brandShortName}
+            {siteInfo.shortName}
           </div>
           <div
             style={{
@@ -67,7 +69,7 @@ export default async function OpenGraphImage({
               letterSpacing: '0.04em',
             }}
           >
-            {siteConfig.brandName}
+            {siteInfo.name}
           </div>
         </div>
 
@@ -87,7 +89,7 @@ export default async function OpenGraphImage({
               color: 'rgb(255, 255, 255)',
             }}
           >
-            {siteConfig.brandName}
+            {siteInfo.name}
           </div>
           <div
             style={{

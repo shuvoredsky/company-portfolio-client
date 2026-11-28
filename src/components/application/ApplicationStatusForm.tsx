@@ -24,8 +24,7 @@ import {
   type ApplicationCheckResult,
   type ApplicationStatus,
 } from '@/lib/api/types';
-import { formatDate } from '@/lib/i18n/format';
-import { useDictionary, useLang } from '@/lib/i18n/LanguageContext';
+import { useDictionary } from '@/lib/i18n/LanguageContext';
 
 const SERIAL_REGEX = /^[A-Z0-9][A-Z0-9-]{4,29}$/;
 
@@ -61,7 +60,6 @@ function StatusBadge({
 }
 
 export function ApplicationStatusForm() {
-  const lang = useLang();
   const dict = useDictionary();
   const t = dict.applicationStatus;
 
@@ -301,17 +299,6 @@ export function ApplicationStatusForm() {
                 </dt>
                 <dd className="mt-1 break-words text-sm font-semibold text-foreground">
                   {result.maskedName}
-                </dd>
-              </div>
-
-              <div className="rounded-xl border border-border bg-card p-3.5 sm:col-span-2">
-                <dt className="text-xs font-medium text-muted-foreground">
-                  {t.lastUpdatedLabel}
-                </dt>
-                <dd className="mt-1 text-sm font-medium text-foreground">
-                  <time dateTime={result.updatedAt}>
-                    {formatDate(result.updatedAt, lang)}
-                  </time>
                 </dd>
               </div>
             </dl>

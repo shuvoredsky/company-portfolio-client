@@ -12,6 +12,7 @@ import { isValidLocale } from '@/lib/i18n/config';
 import { interpolate } from '@/lib/i18n/format';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import { buildPageMetadata } from '@/lib/seo';
+import { getSiteInfo } from '@/lib/siteInfo';
 import { parseSafeExternalUrl } from '@/lib/url';
 
 export async function generateMetadata({
@@ -22,11 +23,13 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!isValidLocale(lang)) return {};
   const dict = getDictionary(lang);
+  const siteInfo = await getSiteInfo();
   return buildPageMetadata({
     lang,
     path: '/',
     title: dict.home.metaTitle,
-    description: interpolate(dict.home.metaDescription),
+    description: interpolate(dict.home.metaDescription, { brand: siteInfo.name }),
+    brandName: siteInfo.name,
   });
 }
 
@@ -64,23 +67,25 @@ export default async function HomePage({
   const { lang } = await params;
   if (!isValidLocale(lang)) notFound();
   const dict = getDictionary(lang);
+  const siteInfo = await getSiteInfo();
 
-  const sameAs = Object.values(siteConfig.social)
+  const sameAs = Object.values(siteInfo.social)
     .map((url) => parseSafeExternalUrl(url)?.href)
     .filter((href): href is string => Boolean(href));
 
   const organizationJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: siteConfig.brandName,
+    name: siteInfo.name,
     url: siteConfig.url,
+    ...(siteInfo.logoUrl ? { logo: siteInfo.logoUrl } : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 
   const websiteJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: siteConfig.brandName,
+    name: siteInfo.name,
     url: siteConfig.url,
   };
 
@@ -100,7 +105,7 @@ export default async function HomePage({
         <LatestPressSection lang={lang} dict={dict} />
       </Suspense>
 
-      <RecruitmentModalLoader />
+      <RecruitmentModalLoader brandName={siteInfo.name} />
     </>
   );
 }

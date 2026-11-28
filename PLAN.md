@@ -66,7 +66,7 @@ src/
 ---
 
 ## 3. Single-Place Branding, Color & Nav Rules
-- **Branding (`src/config/site.ts`):** Brand name, short name, site URL, address, phone, email, and social URLs live ONLY in `src/config/site.ts`. Dictionaries use `{brand}` placeholders interpolated at render time.
+- **Branding & Contact Info (`Admin Settings` → fallback `src/config/site.ts`):** Admin Settings (`GET /api/v1/settings`, cached via `getCachedSettings()` with `revalidate: 60` and merged by `getSiteInfo()` in `src/lib/siteInfo.ts`) override `src/config/site.ts`; `site.ts` is the fallback used before settings are saved or when the API is unreachable. Once settings are saved in the admin dashboard, clearing an optional contact field (address, phone, email) hides it cleanly. Changes saved in admin propagate to the public site within ~60 seconds. Dictionaries use `{brand}` placeholders interpolated with the resolved company name at render time.
 - **Colors (`src/app/globals.css`):** Edit ONLY the `BRAND COLORS - EDIT HERE` block (`--brand-primary`, `--brand-secondary`, `--brand-accent`, `--brand-accent-strong`). All components use semantic Tailwind classes only (`bg-primary`, `text-accent`, `text-accent-strong`, `bg-card`, `text-muted-foreground`, etc.) — **never** raw hex or palette classes like `bg-green-700` or `text-yellow-500`.
 - **Navigation (`src/config/navigation.ts`):** Single list of 4 public nav items (`About Us`, `Press`, `Network`, `Contact Us`). `Recruitment` is intentionally excluded from the navbar.
 
@@ -82,11 +82,13 @@ src/
 
 ## 5. API Layer & Data Strategy
 - **Public Endpoints Used:**
+  - `GET /settings` (singleton branding & contact info: `companyName`, `logo`, `showNameWithLogo`, `address`, `phone`, `email`)
   - `GET /banners` (image-only: `_id`, `image.url`, `order`)
   - `GET /blogs` & `GET /blogs/:id` (displayed as **Press**)
   - `GET /networks` & `GET /networks/:id`
   - `GET /recruitments` & `GET /recruitments/:id` (active only)
   - `POST /contacts` (`name`, `country`, `phone`, `email`, `message`, hidden honeypot `website`)
+  - `POST /applications/check` (public application status lookup by serial number)
 - **Strategy (Next.js 16 Cache Components):**
   - Server data fetchers live in `src/lib/api/server.ts` using `'use cache'` + `cacheLife({ stale: 30, revalidate: 60, expire: 3600 })` + `cacheTag(...)` calling the shared Axios modules (`getBanners`, `getPressList`, etc.).
   - Each async section (`BannerSection`, `LatestPressSection`) is wrapped in its own `<Suspense>` boundary for streaming/PPR and independent error isolation (catching API failures cleanly without crashing the whole page or build).
@@ -130,6 +132,7 @@ src/
   - Detail page validates 24-hex ObjectId, fetches `getCachedNetworkById(id)` (tagged `['networks', 'network-${id}']`), validates `externalUrl` via `parseSafeExternalUrl` (`src/lib/url.ts`, strictly `http:`/`https:` only) before rendering `"Visit website"` (`target="_blank" rel="noopener noreferrer"` with hostname new-tab `aria-label`), emits Organization JSON-LD (`<` escaped as `\u003c`), and renders `<Suspense>`-isolated `MoreNetworksSection` (up to 3 other items).
 - **Recruitment (`/[lang]/recruitment` & `/[lang]/recruitment/[id]`):**
   - Active openings only (`getCachedRecruitmentList(page, 10)` tagged `'recruitments'`, `getCachedRecruitmentById(id)` tagged `['recruitments', 'recruitment-${id}']` returning `notFound` if missing or `!isActive`). Intentionally excluded from Navbar and Footer quick links.
+  - **No posted dates on public UI:** Recruitment list items, detail pages, other-openings cards, and the home recruitment modal intentionally omit posted/created dates (Press and Network dates remain unchanged; `sitemap.ts` still uses `lastModified`).
   - **Accordion choice:** Client `RecruitmentAccordion` uses accessible `<button aria-expanded aria-controls>` + `role="region"` with CSS grid-row transitions (`motion-reduce:transition-none`) while keeping full plain-text descriptions in the SSR DOM for search engine indexing.
   - **Deep-link contracts:**
     - `?open=<id>` (`buildRecruitmentItemPath(id)`): validated as 24-hex ObjectId; if matching an item on the current page, that opening renders expanded by default, highlighted, and scrolled into view (`scroll-mt-24`, respecting `prefers-reduced-motion`). Invalid/unmatched IDs are ignored silently.

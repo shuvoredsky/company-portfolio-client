@@ -12,7 +12,11 @@ import { useDictionary } from '@/lib/i18n/LanguageContext';
 import { queryKeys } from '@/lib/queryKeys';
 import { buildRecruitmentItemPath } from '@/lib/routes';
 
-export function RecruitmentModal() {
+export interface RecruitmentModalProps {
+  brandName?: string;
+}
+
+export function RecruitmentModal({ brandName }: RecruitmentModalProps) {
   const dict = useDictionary();
   const [closed, setClosed] = useState(false);
 
@@ -44,7 +48,10 @@ export function RecruitmentModal() {
       closeOnOverlayClick
       closeLabel={dict.common.close}
       title={dict.recruitment.modalTitle}
-      description={interpolate(dict.recruitment.modalSubtitle)}
+      description={interpolate(
+        dict.recruitment.modalSubtitle,
+        brandName ? { brand: brandName } : {},
+      )}
       footer={
         <>
           <Button variant="ghost" onClick={handleClose}>

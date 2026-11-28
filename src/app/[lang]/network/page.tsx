@@ -18,6 +18,7 @@ import { buildLocalizedPath, isValidLocale } from '@/lib/i18n/config';
 import { interpolate } from '@/lib/i18n/format';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import { buildPageMetadata } from '@/lib/seo';
+import { getSiteInfo } from '@/lib/siteInfo';
 
 const NETWORK_PAGE_SIZE = 9;
 
@@ -53,14 +54,15 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!isValidLocale(lang)) return {};
   const dict = getDictionary(lang);
-  const resolvedSearch = await searchParams;
+  const [resolvedSearch, siteInfo] = await Promise.all([searchParams, getSiteInfo()]);
   const { search } = parseListQuery(resolvedSearch);
 
   return buildPageMetadata({
     lang,
     path: '/network',
     title: dict.network.metaTitle,
-    description: interpolate(dict.network.metaDescription),
+    description: interpolate(dict.network.metaDescription, { brand: siteInfo.name }),
+    brandName: siteInfo.name,
     noIndex: search.length > 0,
   });
 }

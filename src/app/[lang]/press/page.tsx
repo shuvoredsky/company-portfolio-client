@@ -18,6 +18,7 @@ import { buildLocalizedPath, isValidLocale } from '@/lib/i18n/config';
 import { interpolate } from '@/lib/i18n/format';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import { buildPageMetadata } from '@/lib/seo';
+import { getSiteInfo } from '@/lib/siteInfo';
 
 const PRESS_PAGE_SIZE = 9;
 
@@ -53,14 +54,15 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!isValidLocale(lang)) return {};
   const dict = getDictionary(lang);
-  const resolvedSearch = await searchParams;
+  const [resolvedSearch, siteInfo] = await Promise.all([searchParams, getSiteInfo()]);
   const { search } = parseListQuery(resolvedSearch);
 
   return buildPageMetadata({
     lang,
     path: '/press',
     title: dict.press.metaTitle,
-    description: interpolate(dict.press.metaDescription),
+    description: interpolate(dict.press.metaDescription, { brand: siteInfo.name }),
+    brandName: siteInfo.name,
     noIndex: search.length > 0,
   });
 }
@@ -221,12 +223,13 @@ export default async function PressPage({
   const { lang } = await params;
   if (!isValidLocale(lang)) notFound();
   const dict = getDictionary(lang);
+  const siteInfo = await getSiteInfo();
 
   return (
     <>
       <PageHero
         title={dict.press.title}
-        subtitle={interpolate(dict.press.subtitle)}
+        subtitle={interpolate(dict.press.subtitle, { brand: siteInfo.name })}
       />
 
       <Section>

@@ -7,6 +7,7 @@ export interface PageMetadataOptions {
   path?: string;
   title: string;
   description: string;
+  brandName?: string;
   noIndex?: boolean;
   type?: 'website' | 'article';
   imageUrl?: string;
@@ -31,6 +32,7 @@ export function buildPageMetadata({
   path = '/',
   title,
   description,
+  brandName,
   noIndex = false,
   type = 'website',
   imageUrl,
@@ -38,6 +40,7 @@ export function buildPageMetadata({
 }: PageMetadataOptions): Metadata {
   const cleanTitle = stripControlChars(title);
   const cleanDescription = stripControlChars(description);
+  const resolvedBrand = stripControlChars(brandName || siteConfig.brandName) || siteConfig.brandName;
   const canonicalPath = buildLocalizedPath(lang, path);
   const enPath = buildLocalizedPath('en', path);
   const itPath = buildLocalizedPath('it', path);
@@ -65,27 +68,27 @@ export function buildPageMetadata({
     openGraph:
       type === 'article'
         ? {
-            title: `${cleanTitle} | ${siteConfig.brandName}`,
+            title: `${cleanTitle} | ${resolvedBrand}`,
             description: cleanDescription,
             url: `${siteConfig.url}${canonicalPath}`,
-            siteName: siteConfig.brandName,
+            siteName: resolvedBrand,
             locale: lang === 'it' ? 'it_IT' : 'en_GB',
             type: 'article',
             ...(publishedTime ? { publishedTime } : {}),
             images: ogImages,
           }
         : {
-            title: `${cleanTitle} | ${siteConfig.brandName}`,
+            title: `${cleanTitle} | ${resolvedBrand}`,
             description: cleanDescription,
             url: `${siteConfig.url}${canonicalPath}`,
-            siteName: siteConfig.brandName,
+            siteName: resolvedBrand,
             locale: lang === 'it' ? 'it_IT' : 'en_GB',
             type: 'website',
             images: ogImages,
           },
     twitter: {
       card: 'summary_large_image',
-      title: `${cleanTitle} | ${siteConfig.brandName}`,
+      title: `${cleanTitle} | ${resolvedBrand}`,
       description: cleanDescription,
       images: [resolvedImageUrl],
     },

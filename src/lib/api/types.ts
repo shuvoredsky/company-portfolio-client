@@ -116,3 +116,15 @@ export interface ApplicationCheckResult {
   updatedAt: string;
 }
 
+export interface PublicSettings {
+  companyName: string | null;
+  logo: {
+    url: string;
+  } | null;
+  showNameWithLogo: boolean | null;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  updatedAt: string | null;
+}
+

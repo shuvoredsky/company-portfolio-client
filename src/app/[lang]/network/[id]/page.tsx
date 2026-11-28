@@ -31,6 +31,7 @@ import { interpolate } from '@/lib/i18n/format';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import { getOptimizedCloudinaryUrl } from '@/lib/images';
 import { buildExcerpt, buildPageMetadata, stripControlChars } from '@/lib/seo';
+import { getSiteInfo } from '@/lib/siteInfo';
 import { parseSafeExternalUrl } from '@/lib/url';
 
 const FALLBACK_STATIC_ID = '000000000000000000000000';
@@ -56,7 +57,10 @@ export async function generateMetadata({
   const { lang, id } = await params;
   if (!isValidLocale(lang) || !isValidObjectId(id)) return {};
 
-  const { data: item } = await getCachedNetworkById(id);
+  const [{ data: item }, siteInfo] = await Promise.all([
+    getCachedNetworkById(id),
+    getSiteInfo(),
+  ]);
   if (!item) return {};
 
   const imageUrl = getOptimizedCloudinaryUrl(item.image.url, 1200);
@@ -65,6 +69,7 @@ export async function generateMetadata({
     path: `/network/${item._id}`,
     title: item.title,
     description: buildExcerpt(item.description, 160),
+    brandName: siteInfo.name,
     imageUrl,
   });
 }

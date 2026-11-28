@@ -9,6 +9,7 @@ import { isValidLocale } from '@/lib/i18n/config';
 import { interpolate } from '@/lib/i18n/format';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import { buildPageMetadata } from '@/lib/seo';
+import { getSiteInfo } from '@/lib/siteInfo';
 
 export async function generateMetadata({
   params,
@@ -18,11 +19,13 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!isValidLocale(lang)) return {};
   const dict = getDictionary(lang);
+  const siteInfo = await getSiteInfo();
   return buildPageMetadata({
     lang,
     path: '/application-status',
     title: dict.applicationStatus.metaTitle,
-    description: interpolate(dict.applicationStatus.metaDescription),
+    description: interpolate(dict.applicationStatus.metaDescription, { brand: siteInfo.name }),
+    brandName: siteInfo.name,
     noIndex: true,
   });
 }

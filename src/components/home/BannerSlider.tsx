@@ -36,9 +36,11 @@ function getReducedMotionSnapshot(): boolean {
 
 export interface BannerSliderProps {
   banners: PublicBanner[];
+  brandName?: string;
 }
 
-export function BannerSlider({ banners }: BannerSliderProps) {
+export function BannerSlider({ banners, brandName }: BannerSliderProps) {
+  const resolvedBrand = brandName || siteConfig.brandName;
   const dict = useDictionary();
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -119,7 +121,7 @@ export function BannerSlider({ banners }: BannerSliderProps) {
             <Sprout className="h-7 w-7" />
           </span>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
-            {siteConfig.brandName}
+            {resolvedBrand}
           </h1>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-primary-foreground/85 sm:text-lg">
             {dict.home.heroFallbackSubtitle}

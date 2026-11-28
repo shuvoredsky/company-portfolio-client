@@ -10,7 +10,11 @@ const LazyRecruitmentModal = dynamic(
   { ssr: false },
 );
 
-export function RecruitmentModalLoader() {
+export interface RecruitmentModalLoaderProps {
+  brandName: string;
+}
+
+export function RecruitmentModalLoader({ brandName }: RecruitmentModalLoaderProps) {
   const [openKey, setOpenKey] = useState(0);
 
   useEffect(() => {
@@ -47,5 +51,5 @@ export function RecruitmentModalLoader() {
     return null;
   }
 
-  return <LazyRecruitmentModal key={openKey} />;
+  return <LazyRecruitmentModal key={openKey} brandName={brandName} />;
 }

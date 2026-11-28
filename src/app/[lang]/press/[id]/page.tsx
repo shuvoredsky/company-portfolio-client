@@ -12,7 +12,7 @@ import { PressCard } from '@/components/press/PressCard';
 import { buttonVariants } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { siteConfig, type Locale } from '@/config/site';
+import { type Locale } from '@/config/site';
 import { getPressList } from '@/lib/api/blogs';
 import {
   getCachedLatestPress,
@@ -24,6 +24,7 @@ import { formatDate } from '@/lib/i18n/format';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import { getOptimizedCloudinaryUrl } from '@/lib/images';
 import { buildExcerpt, buildPageMetadata, stripControlChars } from '@/lib/seo';
+import { getSiteInfo } from '@/lib/siteInfo';
 
 const FALLBACK_STATIC_ID = '000000000000000000000000';
 
@@ -50,7 +51,10 @@ export async function generateMetadata({
   const { lang, id } = await params;
   if (!isValidLocale(lang) || !isValidObjectId(id)) return {};
 
-  const { data: item } = await getCachedPressById(id);
+  const [{ data: item }, siteInfo] = await Promise.all([
+    getCachedPressById(id),
+    getSiteInfo(),
+  ]);
   if (!item) return {};
 
   const imageUrl = getOptimizedCloudinaryUrl(item.image.url, 1200);
@@ -59,6 +63,7 @@ export async function generateMetadata({
     path: `/press/${item._id}`,
     title: item.title,
     description: buildExcerpt(item.description, 160),
+    brandName: siteInfo.name,
     type: 'article',
     imageUrl,
     publishedTime: item.createdAt,
@@ -180,6 +185,7 @@ async function PressDetailContent({
     );
   }
 
+  const siteInfo = await getSiteInfo();
   const optimizedImageUrl = getOptimizedCloudinaryUrl(item.image.url, 1200);
   const articleJsonLd = {
     '@context': 'https://schema.org',
@@ -190,7 +196,7 @@ async function PressDetailContent({
     ...(item.updatedAt ? { dateModified: item.updatedAt } : {}),
     publisher: {
       '@type': 'Organization',
-      name: siteConfig.brandName,
+      name: siteInfo.name,
     },
   };
   const safeJsonLd = JSON.stringify(articleJsonLd).replace(/</g, '\\u003c');

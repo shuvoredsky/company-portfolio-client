@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
+import { Brand } from '@/components/common/Brand';
+import { Container } from '@/components/common/Container';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { Providers } from '@/components/providers/Providers';
@@ -9,6 +11,7 @@ import { siteConfig } from '@/config/site';
 import { isValidLocale, LOCALES } from '@/lib/i18n/config';
 import { interpolate } from '@/lib/i18n/format';
 import { getDictionary } from '@/lib/i18n/getDictionary';
+import { getSiteInfo } from '@/lib/siteInfo';
 import '../globals.css';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -30,14 +33,15 @@ export async function generateMetadata({
   const { lang } = await params;
   const resolvedLang = isValidLocale(lang) ? lang : siteConfig.defaultLocale;
   const dict = getDictionary(resolvedLang);
+  const siteInfo = await getSiteInfo();
 
   return {
     metadataBase: new URL(siteConfig.url),
     title: {
-      default: interpolate(dict.metadata.defaultTitle),
-      template: `%s | ${siteConfig.brandName}`,
+      default: interpolate(dict.metadata.defaultTitle, { brand: siteInfo.name }),
+      template: `%s | ${siteInfo.name}`,
     },
-    description: interpolate(dict.metadata.defaultDescription),
+    description: interpolate(dict.metadata.defaultDescription, { brand: siteInfo.name }),
   };
 }
 
@@ -60,6 +64,7 @@ export default async function LangRootLayout({
   }
 
   const dict = getDictionary(lang);
+  const siteInfo = await getSiteInfo();
 
   return (
     <html lang={lang} className={plusJakartaSans.variable}>
@@ -74,15 +79,25 @@ export default async function LangRootLayout({
         <Providers lang={lang} dict={dict}>
           <Suspense
             fallback={
-              <header className="sticky top-0 z-40 h-16 w-full bg-primary sm:h-18" />
+              <header className="sticky top-0 z-40 w-full bg-primary text-primary-foreground">
+                <Container className="flex h-16 items-center justify-between gap-4 sm:h-18">
+                  <Brand
+                    name={siteInfo.name}
+                    logoUrl={siteInfo.logoUrl}
+                    showNameWithLogo={siteInfo.showNameWithLogo}
+                    inverted
+                    priority
+                  />
+                </Container>
+              </header>
             }
           >
-            <Navbar />
+            <Navbar siteInfo={siteInfo} />
           </Suspense>
           <main id="main-content" className="flex-1">
             {children}
           </main>
-          <Footer lang={lang} dict={dict} />
+          <Footer lang={lang} dict={dict} siteInfo={siteInfo} />
         </Providers>
       </body>
     </html>

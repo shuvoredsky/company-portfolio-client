@@ -4,11 +4,12 @@ import { Brand } from '@/components/common/Brand';
 import { Container } from '@/components/common/Container';
 import { LocaleLink } from '@/components/common/LocaleLink';
 import { footerExtraLinks, mainNavItems } from '@/config/navigation';
-import { siteConfig, type Locale } from '@/config/site';
+import { type Locale } from '@/config/site';
 import { type Dictionary } from '@/lib/i18n/getDictionary';
+import { type SiteInfo } from '@/lib/siteInfo';
 
 interface SocialEntry {
-  key: keyof typeof siteConfig.social;
+  key: keyof SiteInfo['social'];
   label: string;
   href: string;
   icon: ReactNode;
@@ -95,37 +96,39 @@ async function getCurrentYear(): Promise<number> {
 export interface FooterProps {
   lang: Locale;
   dict: Dictionary;
+  siteInfo: SiteInfo;
 }
 
-export async function Footer({ lang, dict }: FooterProps) {
+export async function Footer({ lang, dict, siteInfo }: FooterProps) {
   const currentYear = await getCurrentYear();
   const allSocials: SocialEntry[] = [
     {
       key: 'facebook',
       label: 'Facebook',
-      href: siteConfig.social.facebook,
+      href: siteInfo.social.facebook,
       icon: <FacebookIcon />,
     },
     {
       key: 'linkedin',
       label: 'LinkedIn',
-      href: siteConfig.social.linkedin,
+      href: siteInfo.social.linkedin,
       icon: <LinkedInIcon />,
     },
     {
       key: 'instagram',
       label: 'Instagram',
-      href: siteConfig.social.instagram,
+      href: siteInfo.social.instagram,
       icon: <InstagramIcon />,
     },
     {
       key: 'youtube',
       label: 'YouTube',
-      href: siteConfig.social.youtube,
+      href: siteInfo.social.youtube,
       icon: <YouTubeIcon />,
     },
   ];
   const socialLinks = allSocials.filter((item) => item.href.trim().length > 0);
+  const hasContactDetails = Boolean(siteInfo.address || siteInfo.phone || siteInfo.email);
 
   return (
     <footer className="border-t border-primary/20 bg-primary-deep text-primary-foreground">
@@ -138,7 +141,12 @@ export async function Footer({ lang, dict }: FooterProps) {
               lang={lang}
               className="inline-block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <Brand inverted />
+              <Brand
+                name={siteInfo.name}
+                logoUrl={siteInfo.logoUrl}
+                showNameWithLogo={siteInfo.showNameWithLogo}
+                inverted
+              />
             </LocaleLink>
             <p className="max-w-sm text-sm leading-relaxed text-primary-foreground/80">
               {dict.footer.tagline}
@@ -195,55 +203,57 @@ export async function Footer({ lang, dict }: FooterProps) {
             </div>
 
             {/* Contact Details */}
-            <div className="min-w-0 flex-1 space-y-4">
-              <h2 className="text-sm font-semibold tracking-wider text-accent uppercase">
-                {dict.footer.contactTitle}
-              </h2>
-              <ul className="space-y-3 text-sm text-primary-foreground/85">
-                {siteConfig.contact.address && (
-                  <li className="flex items-start gap-2">
-                    <MapPin
-                      className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                      aria-hidden="true"
-                    />
-                    <span className="break-words">{siteConfig.contact.address}</span>
-                  </li>
-                )}
-                {siteConfig.contact.phone && (
-                  <li className="flex items-center gap-2">
-                    <Phone
-                      className="h-4 w-4 shrink-0 text-accent"
-                      aria-hidden="true"
-                    />
-                    <a
-                      href={`tel:${siteConfig.contact.phone.replace(/\s+/g, '')}`}
-                      className="break-all rounded transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                    >
-                      {siteConfig.contact.phone}
-                    </a>
-                  </li>
-                )}
-                {siteConfig.contact.email && (
-                  <li className="flex items-center gap-2">
-                    <Mail
-                      className="h-4 w-4 shrink-0 text-accent"
-                      aria-hidden="true"
-                    />
-                    <a
-                      href={`mailto:${siteConfig.contact.email}`}
-                      className="break-all rounded transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                    >
-                      {siteConfig.contact.email}
-                    </a>
-                  </li>
-                )}
-              </ul>
-            </div>
+            {hasContactDetails && (
+              <div className="min-w-0 flex-1 space-y-4">
+                <h2 className="text-sm font-semibold tracking-wider text-accent uppercase">
+                  {dict.footer.contactTitle}
+                </h2>
+                <ul className="space-y-3 text-sm text-primary-foreground/85">
+                  {siteInfo.address && (
+                    <li className="flex items-start gap-2">
+                      <MapPin
+                        className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+                        aria-hidden="true"
+                      />
+                      <span className="break-words">{siteInfo.address}</span>
+                    </li>
+                  )}
+                  {siteInfo.phone && (
+                    <li className="flex items-center gap-2">
+                      <Phone
+                        className="h-4 w-4 shrink-0 text-accent"
+                        aria-hidden="true"
+                      />
+                      <a
+                        href={`tel:${siteInfo.phone.replace(/[^\d+]/g, '')}`}
+                        className="break-all rounded transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      >
+                        {siteInfo.phone}
+                      </a>
+                    </li>
+                  )}
+                  {siteInfo.email && (
+                    <li className="flex items-center gap-2">
+                      <Mail
+                        className="h-4 w-4 shrink-0 text-accent"
+                        aria-hidden="true"
+                      />
+                      <a
+                        href={`mailto:${siteInfo.email}`}
+                        className="break-all rounded transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      >
+                        {siteInfo.email}
+                      </a>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
 
         <div className="mt-10 border-t border-primary-foreground/15 pt-6 text-center text-xs text-primary-foreground/75 sm:text-left">
-          &copy; {currentYear} {siteConfig.brandName}. {dict.footer.rights}
+          &copy; {currentYear} {siteInfo.name}. {dict.footer.rights}
         </div>
       </Container>
     </footer>

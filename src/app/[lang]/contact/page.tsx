@@ -8,11 +8,11 @@ import { Section } from '@/components/common/Section';
 import { ContactForm } from '@/components/contact/ContactForm';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { siteConfig } from '@/config/site';
 import { isValidLocale } from '@/lib/i18n/config';
 import { interpolate } from '@/lib/i18n/format';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import { buildPageMetadata } from '@/lib/seo';
+import { getSiteInfo } from '@/lib/siteInfo';
 import { parseSafeExternalUrl } from '@/lib/url';
 
 export async function generateMetadata({
@@ -23,11 +23,13 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!isValidLocale(lang)) return {};
   const dict = getDictionary(lang);
+  const siteInfo = await getSiteInfo();
   return buildPageMetadata({
     lang,
     path: '/contact',
     title: dict.contact.metaTitle,
-    description: interpolate(dict.contact.metaDescription),
+    description: interpolate(dict.contact.metaDescription, { brand: siteInfo.name }),
+    brandName: siteInfo.name,
   });
 }
 
@@ -56,22 +58,26 @@ export default async function ContactPage({
   const { lang } = await params;
   if (!isValidLocale(lang)) notFound();
   const dict = getDictionary(lang);
+  const siteInfo = await getSiteInfo();
 
   const socialEntries = (
     [
-      ['Facebook', siteConfig.social.facebook],
-      ['LinkedIn', siteConfig.social.linkedin],
-      ['Instagram', siteConfig.social.instagram],
-      ['YouTube', siteConfig.social.youtube],
+      ['Facebook', siteInfo.social.facebook],
+      ['LinkedIn', siteInfo.social.linkedin],
+      ['Instagram', siteInfo.social.instagram],
+      ['YouTube', siteInfo.social.youtube],
     ] as const
   ).flatMap(([name, url]) => {
     const safe = parseSafeExternalUrl(url);
     return safe ? [{ name, safe }] : [];
   });
 
-  const telHref = siteConfig.contact.phone
-    ? `tel:${siteConfig.contact.phone.replace(/[^\d+]/g, '')}`
+  const telHref = siteInfo.phone
+    ? `tel:${siteInfo.phone.replace(/[^\d+]/g, '')}`
     : '';
+  const hasAnyContactInfo = Boolean(
+    siteInfo.address || siteInfo.phone || siteInfo.email || socialEntries.length > 0,
+  );
 
   return (
     <>
@@ -94,85 +100,87 @@ export default async function ContactPage({
                 </p>
               </div>
 
-              <Card>
-                <CardContent className="space-y-5 p-6">
-                  {siteConfig.contact.address ? (
-                    <div className="flex items-start gap-3.5">
-                      <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
-                        <MapPin className="h-5 w-5" aria-hidden="true" />
+              {hasAnyContactInfo ? (
+                <Card>
+                  <CardContent className="space-y-5 p-6">
+                    {siteInfo.address ? (
+                      <div className="flex items-start gap-3.5">
+                        <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
+                          <MapPin className="h-5 w-5" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0 space-y-0.5">
+                          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                            {dict.contact.addressLabel}
+                          </p>
+                          <p className="break-words text-sm font-medium text-card-foreground sm:text-base">
+                            {siteInfo.address}
+                          </p>
+                        </div>
                       </div>
-                      <div className="min-w-0 space-y-0.5">
-                        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                          {dict.contact.addressLabel}
-                        </p>
-                        <p className="break-words text-sm font-medium text-card-foreground sm:text-base">
-                          {siteConfig.contact.address}
-                        </p>
-                      </div>
-                    </div>
-                  ) : null}
+                    ) : null}
 
-                  {siteConfig.contact.phone ? (
-                    <div className="flex items-start gap-3.5">
-                      <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
-                        <Phone className="h-5 w-5" aria-hidden="true" />
-                      </div>
-                      <div className="min-w-0 space-y-0.5">
-                        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                          {dict.contact.phoneLabel}
-                        </p>
-                        <a
-                          href={telHref}
-                          className="inline-flex min-h-10 items-center break-all text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base"
-                        >
-                          {siteConfig.contact.phone}
-                        </a>
-                      </div>
-                    </div>
-                  ) : null}
-
-                  {siteConfig.contact.email ? (
-                    <div className="flex items-start gap-3.5">
-                      <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
-                        <Mail className="h-5 w-5" aria-hidden="true" />
-                      </div>
-                      <div className="min-w-0 space-y-0.5">
-                        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                          {dict.contact.emailLabel}
-                        </p>
-                        <a
-                          href={`mailto:${siteConfig.contact.email}`}
-                          className="inline-flex min-h-10 items-center break-all text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base"
-                        >
-                          {siteConfig.contact.email}
-                        </a>
-                      </div>
-                    </div>
-                  ) : null}
-
-                  {socialEntries.length > 0 ? (
-                    <div className="space-y-2.5 border-t border-border pt-4">
-                      <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                        {dict.contact.socialLabel}
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {socialEntries.map((item) => (
+                    {siteInfo.phone ? (
+                      <div className="flex items-start gap-3.5">
+                        <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
+                          <Phone className="h-5 w-5" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0 space-y-0.5">
+                          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                            {dict.contact.phoneLabel}
+                          </p>
                           <a
-                            key={item.name}
-                            href={item.safe.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-secondary/60 px-3.5 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            href={telHref}
+                            className="inline-flex min-h-10 items-center break-all text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base"
                           >
-                            <span>{item.name}</span>
-                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                            {siteInfo.phone}
                           </a>
-                        ))}
+                        </div>
                       </div>
-                    </div>
-                  ) : null}
-                </CardContent>
-              </Card>
+                    ) : null}
+
+                    {siteInfo.email ? (
+                      <div className="flex items-start gap-3.5">
+                        <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
+                          <Mail className="h-5 w-5" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0 space-y-0.5">
+                          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                            {dict.contact.emailLabel}
+                          </p>
+                          <a
+                            href={`mailto:${siteInfo.email}`}
+                            className="inline-flex min-h-10 items-center break-all text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base"
+                          >
+                            {siteInfo.email}
+                          </a>
+                        </div>
+                      </div>
+                    ) : null}
+
+                    {socialEntries.length > 0 ? (
+                      <div className="space-y-2.5 border-t border-border pt-4">
+                        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                          {dict.contact.socialLabel}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {socialEntries.map((item) => (
+                            <a
+                              key={item.name}
+                              href={item.safe.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-secondary/60 px-3.5 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              <span>{item.name}</span>
+                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+                  </CardContent>
+                </Card>
+              ) : null}
             </div>
 
             {/* Right column: Contact Form */}
