@@ -352,7 +352,7 @@ const EMPTY_PUBLIC_SETTINGS: PublicSettings = {
 
 export async function getCachedSettings(): Promise<CachedResult<PublicSettings>> {
   'use cache';
-  cacheLife({ stale: 30, revalidate: 60, expire: 3600 });
+  cacheLife('minutes');
   cacheTag('settings');
 
   try {

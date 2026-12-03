@@ -7,11 +7,11 @@ import { Container } from '@/components/common/Container';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { Providers } from '@/components/providers/Providers';
-import { siteConfig } from '@/config/site';
+import { siteConfig, type Locale } from '@/config/site';
 import { isValidLocale, LOCALES } from '@/lib/i18n/config';
 import { interpolate } from '@/lib/i18n/format';
-import { getDictionary } from '@/lib/i18n/getDictionary';
-import { getSiteInfo } from '@/lib/siteInfo';
+import { getDictionary, type Dictionary } from '@/lib/i18n/getDictionary';
+import { getFallbackSiteInfo, getSiteInfo } from '@/lib/siteInfo';
 import '../globals.css';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -50,6 +50,33 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+async function SiteNavbar() {
+  const siteInfo = await getSiteInfo();
+  return <Navbar siteInfo={siteInfo} />;
+}
+
+async function SiteFooter({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const siteInfo = await getSiteInfo();
+  return <Footer lang={lang} dict={dict} siteInfo={siteInfo} />;
+}
+
+function NavbarFallback() {
+  const fallback = getFallbackSiteInfo();
+  return (
+    <header className="sticky top-0 z-40 w-full bg-primary text-primary-foreground">
+      <Container className="flex h-16 items-center justify-between gap-4 sm:h-18">
+        <Brand
+          name={fallback.name}
+          logoUrl={fallback.logoUrl}
+          showNameWithLogo={fallback.showNameWithLogo}
+          inverted
+          priority
+        />
+      </Container>
+    </header>
+  );
+}
+
 export default async function LangRootLayout({
   children,
   params,
@@ -64,7 +91,7 @@ export default async function LangRootLayout({
   }
 
   const dict = getDictionary(lang);
-  const siteInfo = await getSiteInfo();
+  const fallbackSiteInfo = getFallbackSiteInfo();
 
   return (
     <html lang={lang} className={plusJakartaSans.variable}>
@@ -77,27 +104,15 @@ export default async function LangRootLayout({
         </a>
 
         <Providers lang={lang} dict={dict}>
-          <Suspense
-            fallback={
-              <header className="sticky top-0 z-40 w-full bg-primary text-primary-foreground">
-                <Container className="flex h-16 items-center justify-between gap-4 sm:h-18">
-                  <Brand
-                    name={siteInfo.name}
-                    logoUrl={siteInfo.logoUrl}
-                    showNameWithLogo={siteInfo.showNameWithLogo}
-                    inverted
-                    priority
-                  />
-                </Container>
-              </header>
-            }
-          >
-            <Navbar siteInfo={siteInfo} />
+          <Suspense fallback={<NavbarFallback />}>
+            <SiteNavbar />
           </Suspense>
           <main id="main-content" className="flex-1">
             {children}
           </main>
-          <Footer lang={lang} dict={dict} siteInfo={siteInfo} />
+          <Suspense fallback={<Footer lang={lang} dict={dict} siteInfo={fallbackSiteInfo} />}>
+            <SiteFooter lang={lang} dict={dict} />
+          </Suspense>
         </Providers>
       </body>
     </html>
