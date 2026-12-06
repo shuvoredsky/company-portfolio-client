@@ -347,6 +347,7 @@ const EMPTY_PUBLIC_SETTINGS: PublicSettings = {
   address: null,
   phone: null,
   email: null,
+  mapUrl: null,
   updatedAt: null,
 };
 

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Brand } from '@/components/common/Brand';
 import { Container } from '@/components/common/Container';
 import { LocaleLink } from '@/components/common/LocaleLink';
+import { MapLink } from '@/components/common/MapLink';
 import { footerExtraLinks, mainNavItems } from '@/config/navigation';
 import { type Locale } from '@/config/site';
 import { type Dictionary } from '@/lib/i18n/getDictionary';
@@ -151,6 +152,12 @@ export async function Footer({ lang, dict, siteInfo }: FooterProps) {
             <p className="max-w-sm text-sm leading-relaxed text-primary-foreground/80">
               {dict.footer.tagline}
             </p>
+            <MapLink
+              href={siteInfo.mapUrl}
+              label={dict.map.view}
+              ariaLabel={dict.map.ariaLabel}
+              variant="inverted"
+            />
             {socialLinks.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 {socialLinks.map(({ key, label, href, icon }) => (

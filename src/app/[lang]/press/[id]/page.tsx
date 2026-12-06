@@ -20,7 +20,7 @@ import {
   isValidObjectId,
 } from '@/lib/api/server';
 import { buildLocalizedPath, isValidLocale } from '@/lib/i18n/config';
-import { formatDate } from '@/lib/i18n/format';
+import { formatUtcDate, toUtcDateOnly } from '@/lib/i18n/format';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import { getOptimizedCloudinaryUrl } from '@/lib/images';
 import { buildExcerpt, buildPageMetadata, stripControlChars } from '@/lib/seo';
@@ -66,7 +66,7 @@ export async function generateMetadata({
     brandName: siteInfo.name,
     type: 'article',
     imageUrl,
-    publishedTime: item.createdAt,
+    publishedTime: item.publishedAt || item.createdAt,
   });
 }
 
@@ -186,13 +186,14 @@ async function PressDetailContent({
   }
 
   const siteInfo = await getSiteInfo();
+  const publishDate = item.publishedAt || item.createdAt;
   const optimizedImageUrl = getOptimizedCloudinaryUrl(item.image.url, 1200);
   const articleJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: stripControlChars(item.title),
     image: [optimizedImageUrl],
-    ...(item.createdAt ? { datePublished: item.createdAt } : {}),
+    ...(publishDate ? { datePublished: publishDate } : {}),
     ...(item.updatedAt ? { dateModified: item.updatedAt } : {}),
     publisher: {
       '@type': 'Organization',
@@ -238,8 +239,8 @@ async function PressDetailContent({
             <header className="space-y-3">
               <p className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
                 <Calendar className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <time dateTime={item.createdAt}>
-                  {formatDate(item.createdAt, lang)}
+                <time dateTime={toUtcDateOnly(publishDate)}>
+                  {formatUtcDate(publishDate, lang)}
                 </time>
               </p>
               <h1 className="break-words text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">

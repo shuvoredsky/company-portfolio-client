@@ -9,6 +9,7 @@ export interface SiteInfo {
   address: string;
   phone: string;
   email: string;
+  mapUrl: string | null;
   social: typeof siteConfig.social;
 }
 
@@ -45,6 +46,7 @@ export function getFallbackSiteInfo(): SiteInfo {
     address: siteConfig.contact.address,
     phone: siteConfig.contact.phone,
     email: siteConfig.contact.email,
+    mapUrl: null,
     social: siteConfig.social,
   };
 }
@@ -76,6 +78,7 @@ export async function getSiteInfo(): Promise<SiteInfo> {
     address: settings.address?.trim() ?? '',
     phone: settings.phone?.trim() ?? '',
     email: settings.email?.trim() ?? '',
+    mapUrl: settings.mapUrl?.trim() || null,
     social: siteConfig.social,
   };
 }

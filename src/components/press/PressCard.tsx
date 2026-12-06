@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/Card';
 import { type Locale } from '@/config/site';
 import { type PressItem } from '@/lib/api/types';
 import { buildLocalizedPath } from '@/lib/i18n/config';
-import { formatDate } from '@/lib/i18n/format';
+import { formatUtcDate, toUtcDateOnly } from '@/lib/i18n/format';
 
 export interface PressCardProps {
   item: PressItem;
@@ -15,6 +15,7 @@ export interface PressCardProps {
 
 export function PressCard({ item, lang, readMoreLabel }: PressCardProps) {
   const href = buildLocalizedPath(lang, `/press/${item._id}`);
+  const publishDate = item.publishedAt || item.createdAt;
 
   return (
     <Link
@@ -37,8 +38,8 @@ export function PressCard({ item, lang, readMoreLabel }: PressCardProps) {
           <div className="min-w-0 space-y-1 sm:space-y-2">
             <p className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground sm:gap-1.5 sm:text-xs">
               <Calendar className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
-              <time dateTime={item.createdAt} className="truncate">
-                {formatDate(item.createdAt, lang)}
+              <time dateTime={toUtcDateOnly(publishDate)} className="truncate">
+                {formatUtcDate(publishDate, lang)}
               </time>
             </p>
             <h3 className="line-clamp-2 break-words text-sm font-semibold leading-snug tracking-tight text-card-foreground transition-colors group-hover:text-primary sm:text-base lg:text-lg">

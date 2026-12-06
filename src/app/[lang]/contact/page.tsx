@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import { Container } from '@/components/common/Container';
+import { MapLink } from '@/components/common/MapLink';
 import { PageHero } from '@/components/common/PageHero';
 import { Section } from '@/components/common/Section';
 import { ContactForm } from '@/components/contact/ContactForm';
@@ -13,7 +14,7 @@ import { interpolate } from '@/lib/i18n/format';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import { buildPageMetadata } from '@/lib/seo';
 import { getSiteInfo } from '@/lib/siteInfo';
-import { parseSafeExternalUrl } from '@/lib/url';
+import { isValidGoogleMapsUrl, parseSafeExternalUrl } from '@/lib/url';
 
 export async function generateMetadata({
   params,
@@ -75,8 +76,13 @@ export default async function ContactPage({
   const telHref = siteInfo.phone
     ? `tel:${siteInfo.phone.replace(/[^\d+]/g, '')}`
     : '';
+  const hasValidMapUrl = isValidGoogleMapsUrl(siteInfo.mapUrl);
   const hasAnyContactInfo = Boolean(
-    siteInfo.address || siteInfo.phone || siteInfo.email || socialEntries.length > 0,
+    siteInfo.address ||
+      siteInfo.phone ||
+      siteInfo.email ||
+      hasValidMapUrl ||
+      socialEntries.length > 0,
   );
 
   return (
@@ -116,6 +122,17 @@ export default async function ContactPage({
                             {siteInfo.address}
                           </p>
                         </div>
+                      </div>
+                    ) : null}
+
+                    {hasValidMapUrl ? (
+                      <div className="pt-1">
+                        <MapLink
+                          href={siteInfo.mapUrl}
+                          label={dict.map.view}
+                          ariaLabel={dict.map.ariaLabel}
+                          variant="light"
+                        />
                       </div>
                     ) : null}
 

@@ -82,7 +82,7 @@ src/
 
 ## 5. API Layer & Data Strategy
 - **Public Endpoints Used:**
-  - `GET /settings` (singleton branding & contact info: `companyName`, `logo`, `showNameWithLogo`, `address`, `phone`, `email`)
+  - `GET /settings` (singleton branding & contact info: `companyName`, `logo`, `showNameWithLogo`, `address`, `phone`, `email`, `mapUrl`)
   - `GET /banners` (image-only: `_id`, `image.url`, `order`)
   - `GET /blogs` & `GET /blogs/:id` (displayed as **Press**)
   - `GET /networks` & `GET /networks/:id`
@@ -124,6 +124,7 @@ src/
   - On first load of the session (`sessionStorage` flag, after page loads), displays a **glassmorphism modal** (`Modal variant="glass"`) listing active recruitments (title, short description, `"Apply / Learn more"` link to `/[lang]/recruitment`, close button, `Escape`, `"Don't show again this session"`). Hidden completely if there are no active recruitments.
 - **About Us (`/[lang]/about`):** Clean localized sections powered entirely by `about.*` dictionary copy (`PageHero`, Who We Are, Mission & Vision cards, 4 Values cards, Contact CTA). To add an image later, place it in `public/images/` (or a Cloudinary URL) and render `<SafeImage src="/images/about-hero.jpg" alt="..." fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />` inside a fixed-aspect container (`aspect-[16/10]`).
 - **Press (`/[lang]/press` & `/[lang]/press/[id]`):**
+  - **Publish date (`publishedAt`, UTC):** All Press cards (Home latest, Press list, More Press), detail pages, Article JSON-LD `datePublished`, and OpenGraph `publishedTime` display `publishedAt` formatted in UTC (`formatUtcDate` / `<time dateTime="YYYY-MM-DD">`) so the admin-chosen calendar day never shifts across visitor timezones. Ordering follows the API's newest-first `publishedAt` sort without client re-sorting; `sitemap.ts` uses `updatedAt` for `lastModified`.
   - List page uses `PageHero`, URL-driven debounced `SearchBox` (`?search=<query>`, resets page to 1 via `router.replace(..., { scroll: false })`, also supports native `<form>` submit), server-cached `getCachedPressList(page, 9, search)` wrapped in `<Suspense>`, and link-based `Pagination` (`?page=<n>&search=<query>`, omits `page=1`). Invalid `page` values (`0`, `-1`, non-numeric) clamp to `1`; requests beyond `totalPages` redirect to the last valid page via Next.js `redirect()`. Search result URLs emit `robots: noindex, nofollow` and canonical to `/press`.
   - Detail page validates 24-hex ObjectId before fetching `getCachedPressById(id)` (tagged `['press', 'press-${id}']`). Invalid IDs or 404s call `notFound()`. Renders accessible breadcrumb, priority 16:9 `SafeImage`, plain-text description (`whitespace-pre-line break-words max-w-3xl`), Article JSON-LD (`<` escaped as `\u003c`), OpenGraph/Twitter metadata, and a `<Suspense>`-isolated `MorePressSection` (up to 3 other latest items, hidden if none).
   - `src/app/sitemap.ts` includes all localized static routes plus up to 100 Press items (EN/IT with `alternates` and `lastModified`), falling back cleanly to static routes if the API is offline.
@@ -139,8 +140,9 @@ src/
     - `?position=<encoded title>` (`buildApplyContactPath(title)`): `"Apply"` links to `/{lang}/contact?position=<encoded title>` so Client Prompt 5 can prefill the contact message/subject.
   - **Stale-cache note:** Because public detail pages use `'use cache'` (`revalidate: 60`), a recruitment that is deactivated or deleted in the admin dashboard may remain visible until the ~60s revalidation window elapses, after which it resolves to `notFound()`.
   - `src/app/sitemap.ts` includes all localized static routes plus up to 100 Press, 100 Network, and 100 Recruitment items (EN/IT with `alternates` and `lastModified`), falling back cleanly to static routes if the API is offline.
-- **Contact Us (`/[lang]/contact`):**
-  - Two-column layout (`PageHero`, left contact details from `siteConfig` with `tel:`/`mailto:` and non-empty social links, right `ContactForm`).
+- **Contact Us (`/[lang]/contact`) & Footer Map Link:**
+  - Two-column layout (`PageHero`, left contact details from `getSiteInfo()` with `tel:`/`mailto:`, optional Google Maps `<MapLink />` below the address, and non-empty social links; right `ContactForm`).
+  - **Map Link (`MapLink.tsx`):** Re-validates `siteInfo.mapUrl` client-side via `isValidGoogleMapsUrl` (`https:` only, no userinfo, allow-listed Google Maps hosts). Renders below the Footer tagline (`variant="inverted"`) and below the Contact page address (`variant="light"`) with `target="_blank" rel="noopener noreferrer"`, localized `map.view` / `map.ariaLabel`, and `>= 40px` touch target. Hidden when unset or invalid; updates within ~60s of Admin Settings changes.
   - `ContactForm` (`src/components/contact/ContactForm.tsx`) uses `react-hook-form` + localized Zod validation + TanStack Query `useMutation` (`submitContact`).
   - **Country list decision:** Uses `i18n-iso-countries` (EN/IT locales registered inside `ContactForm`, sorted with `Intl.Collator(lang)`). Displays country names in the active UI language (`Italia` / `Italy`) while always submitting the **English** country name to the API so admin records stay consistent.
   - **Prefill contract:** Reads `?position=<title>` inside `<Suspense>`, sanitizes control chars (max 200 chars), prefills the message once without overwriting user edits, and shows an `"Applying for: {title}"` banner.

@@ -185,6 +185,10 @@
     "contactTitle": "Contatti",
     "rights": "Tutti i diritti riservati."
   },
+  "map": {
+    "view": "Vedi sulla mappa",
+    "ariaLabel": "Visualizza la nostra posizione su Google Maps (si apre in una nuova scheda)"
+  },
   "applicationStatus": {
     "metaTitle": "Stato della Candidatura",
     "metaDescription": "Verifica lo stato attuale della tua candidatura presso {brand} usando il tuo numero di serie.",

@@ -67,6 +67,7 @@ export interface PressItem {
   title: string;
   description: string;
   image: MediaImage;
+  publishedAt: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -125,6 +126,7 @@ export interface PublicSettings {
   address: string | null;
   phone: string | null;
   email: string | null;
+  mapUrl: string | null;
   updatedAt: string | null;
 }
 

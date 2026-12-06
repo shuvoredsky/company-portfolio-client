@@ -34,3 +34,25 @@ export function formatDate(
   return new Intl.DateTimeFormat(INTL_LOCALE_MAP[lang], options).format(date);
 }
 
+export function formatUtcDate(
+  isoDate: string | undefined,
+  lang: Locale,
+): string {
+  return formatDate(isoDate, lang, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+export function toUtcDateOnly(isoDate: string | undefined): string | undefined {
+  if (!isoDate) return undefined;
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return undefined;
+  const year = date.getUTCFullYear();
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+

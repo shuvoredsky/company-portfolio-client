@@ -185,6 +185,10 @@
     "contactTitle": "Contact",
     "rights": "All rights reserved."
   },
+  "map": {
+    "view": "View on map",
+    "ariaLabel": "View our location on Google Maps (opens in a new tab)"
+  },
   "applicationStatus": {
     "metaTitle": "Application Status",
     "metaDescription": "Check the current review status of your application at {brand} using your serial number.",

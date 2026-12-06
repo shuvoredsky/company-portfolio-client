@@ -33,8 +33,10 @@ Bilingual (**English** / **Italian**) public-facing agriculture company portfoli
 
 ## Where to Edit Content, Branding & Styling
 
-- **Company brand name, logo, address, phone, and email (Live via Admin Dashboard):**
+- **Company brand name, logo, address, phone, email, and Google Maps link (Live via Admin Dashboard):**
   Edit in the **Admin Dashboard → Settings** (`/dashboard/settings`). Changes propagate to the public website within ~60 seconds (`'use cache'` with `revalidate: 60`).
+  - **Google Maps link:** Validated against an HTTPS Google Maps allow-list (`google.com/maps`, `www.google.com/maps`, `maps.google.com/maps`, `goo.gl/maps`, `maps.app.goo.gl/...`). When set, a localized `"View on map"` / `"Vedi sulla mappa"` button appears in the Footer (below the tagline) and on the Contact page (below the address); hidden when unset.
+  - **Press publish dates:** Displayed from `publishedAt` in UTC (`en-GB` / `it-IT`) so the admin-chosen calendar day never shifts across visitor timezones.
   - **Fallback defaults & social URLs:** Edit [`src/config/site.ts`](src/config/site.ts). `site.ts` is used automatically before settings are saved or if the API is temporarily unreachable. Once settings are saved in admin, clearing an optional contact field (address, phone, email) hides it on the Footer and Contact page. Empty social URLs are automatically hidden.
 - **Brand colors (light theme only):**
   Edit ONLY the `BRAND COLORS - EDIT HERE` block in [`src/app/globals.css`](src/app/globals.css) (`--brand-primary`, `--brand-secondary`, `--brand-accent`, `--brand-accent-strong`). All components use semantic tokens.
