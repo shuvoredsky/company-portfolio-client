@@ -85,7 +85,7 @@ export function Navbar({ siteInfo }: NavbarProps) {
                       'relative inline-flex min-h-10 items-center px-3 py-2 text-sm transition-colors duration-150 lg:text-base',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary rounded-lg',
                       active
-                        ? 'font-semibold text-accent-strong hover:text-accent-strong'
+                        ? 'font-bold text-accent-strong hover:text-accent'
                         : 'font-medium text-primary-foreground hover:text-accent',
                     )}
                   >
