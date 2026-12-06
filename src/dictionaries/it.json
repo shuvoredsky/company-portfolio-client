@@ -52,39 +52,10 @@
   },
   "about": {
     "metaTitle": "Chi Siamo",
-    "metaDescription": "Scopri di più su {brand}, la nostra missione, la visione, i valori e il nostro impegno per l'agricoltura sostenibile.",
-    "title": "Chi è {brand}",
-    "subtitle": "Radici nella tradizione agricola, sguardo rivolto all'innovazione e alla cura del territorio.",
-    "whoWeAreTitle": "Chi Siamo",
-    "whoWeAreParagraph1": "{brand} si impegna a promuovere un'agricoltura sostenibile attraverso una gestione responsabile del territorio, una produzione orientata alla qualità e collaborazioni solide lungo tutta la filiera agroalimentare.",
-    "whoWeAreParagraph2": "Lavorando a stretto contatto con produttori, agronomi e organizzazioni partner, uniamo l'esperienza sul campo alle pratiche più moderne per garantire resilienza, tracciabilità e tutela ambientale nel lungo periodo.",
-    "missionTitle": "La Nostra Missione",
-    "missionDescription": "Sviluppare soluzioni agricole affidabili e sostenibili che sostengano le comunità locali, proteggano le risorse naturali e garantiscano una qualità costante dal campo al mercato.",
-    "visionTitle": "La Nostra Visione",
-    "visionDescription": "Costruire un ecosistema agroalimentare resiliente e trasparente, in cui responsabilità ecologica e innovazione agronomica crescano insieme.",
-    "valuesTitle": "I Nostri Valori",
-    "valuesSubtitle": "I principi che guidano il nostro lavoro quotidiano sul campo e con i nostri partner.",
-    "values": {
-      "sustainability": {
-        "title": "Sostenibilità",
-        "description": "Tutela della fertilità del suolo, della biodiversità e delle risorse idriche per le generazioni future."
-      },
-      "quality": {
-        "title": "Qualità e Tracciabilità",
-        "description": "Standard rigorosi e controllo trasparente in ogni fase del processo produttivo."
-      },
-      "community": {
-        "title": "Collaborazione",
-        "description": "Relazioni durature e trasparenti con produttori, clienti e istituzioni del settore."
-      },
-      "innovation": {
-        "title": "Innovazione",
-        "description": "Adozione di soluzioni agronomiche concrete per migliorare efficienza e resilienza."
-      }
-    },
-    "ctaTitle": "Vuoi Collaborare con Noi?",
-    "ctaDescription": "Contatta {brand} per scoprire di più sulle nostre attività agricole, sulla rete di partner o su nuove opportunità di collaborazione.",
-    "ctaButton": "Contattaci"
+    "metaDescription": "Scopri di più su {brand} in Contrada Mimiani, nel cuore della Sicilia.",
+    "paragraph1": "Lungo il tranquillo tratto della SP 42 tra Caltanissetta e Marianopoli, dove le colline dorate della Sicilia centrale si distendono dolcemente sotto un cielo mediterraneo sconfinato, si trova la nostra casa: Azienda Agricola Mimiani. Estesi su quasi 290 ettari di terra viva in Contrada Mimiani, siamo custodi di un paesaggio plasmato dal vento, dal sole e da secoli di memoria agraria. Qui, 60 ettari di pascoli aperti respirano accanto ad ampi campi seminativi e uliveti secolari, le cui radici nodose custodiscono la saggezza silenziosa delle generazioni. Nel cuore della nostra tenuta sorge la storica Masseria Mimiani—un rifugio in pietra su due piani che un tempo fungeva da nobile casino di caccia della famiglia Moncada, affacciato sul profilo senza tempo della Rupe di Marianopoli e sull'antico fontanile in pietra dove i viandanti si fermano per dissetarsi da centinaia di anni.",
+    "paragraph2": "Per noi, l'agricoltura non è semplicemente la coltivazione della terra; è un atto di rinnovamento, appartenenza e cura silenziosa. Dopo il suo storico ritorno alla gestione pubblica nell'aprile 2024, questa terra è entrata in una stagione di rinascita—trasformando un feudo secolare in un modello vivo di agricoltura sociale e dignità condivisa. Ogni solco che tracciamo e ogni ulivo che curiamo porta una promessa: che la terra fiorisce al meglio quando serve la comunità, nutre il lavoro etico e unisce le persone in armonia con la natura. Circondati dalla biodiversità protetta della riserva Natura 2000 e valorizzati attraverso l'iniziativa del patrimonio culturale Terre Nissene, lavoriamo ogni giorno per mantenere viva, autentica e profondamente radicata nella cura l'anima della Sicilia rurale.",
+    "paragraph3": "Oltre i raccolti e le stagioni, i nostri cancelli restano aperti a tutti coloro che cercano il ritmo lento dell'entroterra siciliano. Situati direttamente lungo lo storico cammino di pellegrinaggio de La Via dei Frati, accogliamo camminatori, naturalisti e viaggiatori curiosi che lasciano la strada asfaltata nei pressi della galleria ferroviaria di Mimiani per passeggiare sotto i nostri ulivi secolari. Che si tratti di ospitare incontri al tramonto e passeggiate sulla biodiversità con i custodi dell'ambiente o semplicemente di offrire un momento di quiete accanto alla nostra storica muratura in pietra, Azienda Agricola Mimiani vi invita a entrare nella nostra storia—un luogo in cui il patrimonio viene preservato, la natura è onorata e ogni stagione porta nuova vita nel cuore della Sicilia."
   },
   "press": {
     "metaTitle": "Stampa",

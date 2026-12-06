@@ -52,39 +52,10 @@
   },
   "about": {
     "metaTitle": "About Us",
-    "metaDescription": "Learn more about {brand}, our mission, vision, values, and commitment to sustainable agriculture.",
-    "title": "About {brand}",
-    "subtitle": "Rooted in agricultural heritage, driven by modern innovation and responsible stewardship.",
-    "whoWeAreTitle": "Who We Are",
-    "whoWeAreParagraph1": "{brand} is dedicated to advancing sustainable agriculture through responsible land management, quality-driven production, and dependable partnerships across the agri-food value chain.",
-    "whoWeAreParagraph2": "Working closely with growers, agronomic specialists, and partner organizations, we combine proven field expertise with contemporary practices to ensure resilience, traceability, and long-term environmental care.",
-    "missionTitle": "Our Mission",
-    "missionDescription": "To cultivate reliable, sustainable agricultural solutions that support local communities, protect natural resources, and deliver consistent quality from field to market.",
-    "visionTitle": "Our Vision",
-    "visionDescription": "To build a resilient, transparent agri-food ecosystem where ecological responsibility and modern agronomic innovation grow hand in hand.",
-    "valuesTitle": "Our Values",
-    "valuesSubtitle": "The principles that guide our daily work in the field and with our partners.",
-    "values": {
-      "sustainability": {
-        "title": "Sustainability",
-        "description": "Respecting soil health, biodiversity, and water resources for future generations."
-      },
-      "quality": {
-        "title": "Quality & Traceability",
-        "description": "Maintaining rigorous standards and clear oversight at every stage of production."
-      },
-      "community": {
-        "title": "Partnership",
-        "description": "Fostering lasting, transparent relationships with growers, clients, and institutions."
-      },
-      "innovation": {
-        "title": "Innovation",
-        "description": "Adopting practical agronomic technologies that improve efficiency and resilience."
-      }
-    },
-    "ctaTitle": "Interested in Working Together?",
-    "ctaDescription": "Reach out to {brand} to learn more about our agricultural operations, partner network, or collaboration opportunities.",
-    "ctaButton": "Get in touch"
+    "metaDescription": "Learn more about {brand} in Contrada Mimiani, central Sicily.",
+    "paragraph1": "Along the quiet stretch of the SP 42 between Caltanissetta and Marianopoli, where the golden hills of central Sicily roll gently beneath an endless Mediterranean sky, lies our home: Azienda Agricola Mimiani. Spanning nearly 290 hectares of living earth in Contrada Mimiani, we are caretakers of a landscape shaped by wind, sun, and centuries of agrarian memory. Here, 60 hectares of open pastureland breathe beside sweeping arable fields and ancient olive groves whose gnarled roots hold the quiet wisdom of generations. At the heart of our estate stands the historic Masseria Mimiani—a two-story stone sanctuary that once served as a noble hunting lodge for the Moncada family, overlooking the timeless silhouette of the Rupe di Marianopoli and the ancient stone fontanile where travelers have paused for water for hundreds of years.",
+    "paragraph2": "For us, farming is not merely the cultivation of soil; it is an act of renewal, belonging, and quiet stewardship. Following its historic return to public stewardship in April 2024, this land entered a season of rebirth—transforming a centuries-old feudo into a living model of social agriculture and shared dignity. Every furrow we plow and every olive tree we tend carries a promise: that the earth flourishes best when it serves the community, nurtures ethical labor, and brings people together in harmony with nature. Surrounded by the protected biodiversity of the Natura 2000 reserve and restored through the Terre Nissene cultural heritage initiative, we work daily to keep the soul of rural Sicily alive, honest, and deeply rooted in care.",
+    "paragraph3": "Beyond the harvests and the seasons, our gates remain open to all who seek the unhurried rhythm of the Sicilian hinterland. Located directly along the historic pilgrimage trail of La Via dei Frati, we welcome walkers, naturalists, and curious travelers who leave the paved road near the Mimiani railway tunnel to wander beneath our ancient olive trees. Whether hosting twilight gatherings and biodiversity walks with environmental guardians or simply offering a moment of stillness beside our historic stone masonry, Azienda Agricola Mimiani invites you to step into our story—a place where heritage is preserved, nature is honored, and every season brings new life to the heart of Sicily."
   },
   "press": {
     "metaTitle": "Press",
