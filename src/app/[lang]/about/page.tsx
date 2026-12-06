@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Compass, MapPin, Sprout } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { PageHero } from '@/components/common/PageHero';
 import { Section } from '@/components/common/Section';
@@ -37,30 +38,36 @@ export default async function AboutPage({
   if (!isValidLocale(lang)) notFound();
   const dict = getDictionary(lang);
 
-  const paragraphs = [
-    dict.about.paragraph1,
-    dict.about.paragraph2,
-    dict.about.paragraph3,
-  ];
+  const sections = [
+    { key: 'estate', icon: MapPin, text: dict.about.paragraph1 },
+    { key: 'stewardship', icon: Sprout, text: dict.about.paragraph2 },
+    { key: 'welcome', icon: Compass, text: dict.about.paragraph3 },
+  ] as const;
 
   return (
     <>
       <PageHero title={dict.about.metaTitle} />
 
-      <Section>
-        <Container className="max-w-4xl">
-          <Card>
-            <CardContent className="space-y-6 p-6 sm:p-10">
-              {paragraphs.map((text, idx) => (
-                <p
-                  key={idx}
-                  className="text-base leading-relaxed text-foreground sm:text-lg sm:leading-8"
+      <Section className="bg-secondary/35">
+        <Container className="max-w-4xl space-y-6 sm:space-y-8">
+          {sections.map(({ key, icon: Icon, text }) => (
+            <Card
+              key={key}
+              className="overflow-hidden border-l-4 border-l-primary shadow-xs transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none"
+            >
+              <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-start sm:gap-6 sm:p-8 lg:p-10">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15"
                 >
+                  <Icon className="h-5 w-5" />
+                </span>
+                <p className="min-w-0 flex-1 text-base leading-7 text-foreground sm:text-lg sm:leading-8">
                   {text}
                 </p>
-              ))}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          ))}
         </Container>
       </Section>
     </>

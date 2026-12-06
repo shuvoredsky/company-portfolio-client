@@ -11,6 +11,7 @@ import { siteConfig, type Locale } from '@/config/site';
 import { isValidLocale, LOCALES } from '@/lib/i18n/config';
 import { interpolate } from '@/lib/i18n/format';
 import { getDictionary, type Dictionary } from '@/lib/i18n/getDictionary';
+import { getOptimizedCloudinaryUrl } from '@/lib/images';
 import { getFallbackSiteInfo, getSiteInfo } from '@/lib/siteInfo';
 import '../globals.css';
 
@@ -34,6 +35,9 @@ export async function generateMetadata({
   const resolvedLang = isValidLocale(lang) ? lang : siteConfig.defaultLocale;
   const dict = getDictionary(resolvedLang);
   const siteInfo = await getSiteInfo();
+  const faviconUrl = siteInfo.logoUrl
+    ? getOptimizedCloudinaryUrl(siteInfo.logoUrl, 128)
+    : undefined;
 
   return {
     metadataBase: new URL(siteConfig.url),
@@ -42,6 +46,15 @@ export async function generateMetadata({
       template: `%s | ${siteInfo.name}`,
     },
     description: interpolate(dict.metadata.defaultDescription, { brand: siteInfo.name }),
+    ...(faviconUrl
+      ? {
+          icons: {
+            icon: [{ url: faviconUrl }],
+            shortcut: [{ url: faviconUrl }],
+            apple: [{ url: faviconUrl }],
+          },
+        }
+      : {}),
   };
 }
 
